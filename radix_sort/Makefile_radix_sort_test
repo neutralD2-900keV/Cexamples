@@ -1,0 +1,36 @@
+
+CC = gcc
+CFLAGS = -Wall -Wextra -O2
+
+TARGET = radix_sort_test
+
+SRC_DIR = src
+BUILD_DIR = build
+
+SIZE ?= 100
+RUNS ?= 1
+
+OBJS = $(BUILD_DIR)/radix_sort.o \
+       $(BUILD_DIR)/radix_sort_test.o
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET)
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+$(BUILD_DIR)/radix_sort.o: $(SRC_DIR)/radix_sort.c $(SRC_DIR)/radix_sort.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/radix_sort_test.o: $(SRC_DIR)/radix_sort_test.c $(SRC_DIR)/radix_sort.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+run: $(TARGET)
+	time ./$(TARGET) $(SIZE) $(RUNS)
+
+clean:
+	rm -rf $(BUILD_DIR) $(TARGET)
+
+.PHONY: all run clean
